@@ -71,7 +71,6 @@ export class ProductsService {
         include: productInclude,
       });
     } catch (error) {
-      await deleteProductImageFiles(uploadedUrls);
       this.handlePrismaError(error);
     }
   }
@@ -331,4 +330,3 @@ export class ProductsService {
     if (!brand) throw new NotFoundException(`Brand #${brandId} not found`);
   }
 }
-

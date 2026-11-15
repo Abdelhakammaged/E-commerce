@@ -10,6 +10,7 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFiles,
+  UseFilters,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import {
@@ -32,6 +33,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../users/roles.guard';
 import { Roles } from '../users/roles.decorator';
 import { productImagesMulterOptions } from '../uploads/product-images.storage';
+import { CleanupUploadedFilesFilter } from 'src/uploads/cleanup-uploaded-files.filter';
 
 const productImageFields = {
   images: {
@@ -72,6 +74,7 @@ export class ProductsController {
   }
 
   @Post()
+  @UseFilters(CleanupUploadedFilesFilter)
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
   @UseInterceptors(AnyFilesInterceptor(productImagesMulterOptions))
@@ -135,12 +138,53 @@ export class ProductsController {
         isActive: { type: 'boolean' },
         isFeatured: { type: 'boolean' },
         code: { type: 'string' },
+  
         variants: {
           type: 'string',
           description:
             'JSON array of variants. Replaces all variants when sent.',
+          example: JSON.stringify([
+            {
+              color: 'red',
+              size: 'M',
+              price: 29.99,
+              stock: 30,
+              sku: 'TSH-RED-M',
+            },
+            {
+              color: 'blue',
+              size: 'L',
+              price: 34.99,
+              stock: 20,
+              sku: 'TSH-BLUE-L',
+            },
+          ]),
         },
+  
+        // Product gallery images
         ...productImageFields,
+  
+        // Variant images
+        variantImage_0: {
+          type: 'string',
+          format: 'binary',
+          description: 'Image for variants[0]',
+        },
+        variantImage_1: {
+          type: 'string',
+          format: 'binary',
+          description: 'Image for variants[1]',
+        },
+        variantImage_2: {
+          type: 'string',
+          format: 'binary',
+          description: 'Image for variants[2]',
+        },
+        variantImage_3: {
+          type: 'string',
+          format: 'binary',
+          description: 'Image for variants[3]',
+        },
       },
     },
   })
@@ -184,3 +228,5 @@ export class ProductsController {
     return this.productsService.remove(id);
   }
 }
+
+

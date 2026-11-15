@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { getProducts } from "@/services/products";
 import type { Product } from "@/types/product";
 import { PageContainer } from "@/components/layout/page-container";
+import { HeroSlider } from "@/components/home/hero-slider";
 
 export default function HomeView() {
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -42,74 +42,67 @@ export default function HomeView() {
   }, []);
 
   return (
-    <PageContainer>
-      <section className="flex flex-col gap-4 py-6">
-        <p className="text-sm text-zinc-500">Welcome</p>
-        <h1 className="max-w-xl text-4xl font-semibold tracking-tight">
-          Shop products, pick a variant, and keep going to checkout later.
-        </h1>
-        <p className="max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
-          Browse the catalog, add items to your cart, and review them before you
-          place an order.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/products"
-            className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            Shop products
-          </Link>
-          <Link
-            href="/cart"
-            className="rounded border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
-          >
-            View cart
-          </Link>
-        </div>
-      </section>
+    <div>
+      <HeroSlider />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">Featured</h2>
-        {error ? (
-          <p className="text-sm text-zinc-500">{error}</p>
-        ) : featured.length === 0 ? (
-          <p className="text-sm text-zinc-500">
-            No featured products yet. See the full catalog instead.
-          </p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {featured.map((product) => {
-              const image = product.variants[0]?.image ?? product.images[0];
-              return (
-                <li
-                  key={product.id}
-                  className="flex gap-3 rounded border border-zinc-200 p-3 dark:border-zinc-800"
-                >
-                  <div className="h-16 w-16 shrink-0 overflow-hidden bg-zinc-100 dark:bg-zinc-900">
-                    {image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={image}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{product.name}</p>
-                    <p className="text-sm text-zinc-500">
-                      {product.category?.name}
-                    </p>
-                    <p className="text-sm text-zinc-500">
-                      {product.code}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-    </PageContainer>
+      <PageContainer>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-center text-[32px] font-bold text-[#151875]">
+            Featured Products
+          </h2>
+          {error ? (
+            <p className="text-center text-sm text-[#8A8FB9]">{error}</p>
+          ) : featured.length === 0 ? (
+            <p className="text-center text-sm text-[#8A8FB9]">
+              No featured products yet. See the full catalog instead.
+            </p>
+          ) : (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((product) => {
+                const image = product.variants[0]?.image ?? product.images[0];
+                return (
+                  <li
+                    key={product.id}
+                    className="overflow-hidden bg-white text-center shadow-[0_0_12px_rgba(21,24,117,0.08)]"
+                  >
+                    <div className="flex h-44 items-center justify-center bg-[#F6F7FB]">
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="px-3 py-4">
+                      <p className="truncate font-bold text-[#FB2E86]">
+                        {product.name}
+                      </p>
+                      <div className="flex gap-2 justify-center">
+                        {product.variants.map((variant) => (
+                          <div
+                            key={variant.id}
+                            className="w-[25px] h-[10px] rounded-xl border border-gray-300"
+                            style={{ backgroundColor: variant.color }}
+                            title={variant.color}
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-1 text-sm text-[#151875]">
+                        Code: {product.code}
+                      </p>
+                      <p className="mt-1 text-sm text-[#151875]">
+                        $ {product.variants[0]?.price}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </PageContainer>
+    </div>
   );
 }
