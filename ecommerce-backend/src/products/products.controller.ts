@@ -95,7 +95,7 @@ export class ProductsController {
         variants: {
           type: 'string',
           description: 'JSON array of variants',
-          example: '[{"color":"red","size":"M","price":29.99,"stock":30}]',
+          example: '[{"color":"red","size":"M", "price":29.99,"stock":30}]',
         },
         ...productImageFields,
       },
@@ -147,7 +147,8 @@ export class ProductsController {
             {
               color: 'red',
               size: 'M',
-              price: 29.99,
+              price: 29.99,      discountPercent: 15,
+
               stock: 30,
               sku: 'TSH-RED-M',
             },
@@ -155,6 +156,8 @@ export class ProductsController {
               color: 'blue',
               size: 'L',
               price: 34.99,
+              discountPercent: 15,
+
               stock: 20,
               sku: 'TSH-BLUE-L',
             },

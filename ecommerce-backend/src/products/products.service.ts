@@ -60,6 +60,8 @@ export class ProductsService {
               color: variant.color,
               size: variant.size,
               price: variant.price,
+              discountPercent: variant.discountPercent ?? 0, 
+
               stock: variant.stock ?? 0,
               sku: this.normalizeOptionalString(variant.sku),
               image:
@@ -128,7 +130,7 @@ export class ProductsService {
     files: Express.Multer.File[] = [],
   ) {
     const existing = await this.findOne(id);
-
+    console.log('variants from dto:', JSON.stringify(dto.variants));
     if (dto.categoryId) await this.ensureCategoryExists(dto.categoryId);
     if (dto.brandId) await this.ensureBrandExists(dto.brandId);
     if (dto.variants) this.validateVariants(dto.variants);
@@ -157,6 +159,8 @@ export class ProductsService {
               color: variant.color,
               size: variant.size,
               price: variant.price,
+              discountPercent: variant.discountPercent ?? 0, 
+
               stock: variant.stock ?? 0,
               sku: this.normalizeOptionalString(variant.sku),
               image:
@@ -246,14 +250,14 @@ export class ProductsService {
   private validateVariants(variants: CreateProductVariantDto[]) {
     const seenCombinations = new Set<string>();
     const seenSkus = new Set<string>();
-
+  
     for (const variant of variants) {
       if (!variant?.color || !variant?.size) {
         throw new BadRequestException(
           'Each variant must include color and size',
         );
       }
-
+  
       const key = `${variant.color.toLowerCase()}::${variant.size.toLowerCase()}`;
       if (seenCombinations.has(key)) {
         throw new BadRequestException(
@@ -261,7 +265,7 @@ export class ProductsService {
         );
       }
       seenCombinations.add(key);
-
+  
       const sku = this.normalizeOptionalString(variant.sku);
       if (sku) {
         const skuKey = sku.toLowerCase();
@@ -270,9 +274,18 @@ export class ProductsService {
         }
         seenSkus.add(skuKey);
       }
+  
+      // الجديد: التحقق من نسبة الخصم
+      if (variant.discountPercent !== undefined && variant.discountPercent !== null) {
+        const discount = Number(variant.discountPercent);
+        if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
+          throw new BadRequestException(
+            `discountPercent must be a number between 0 and 100 (variant ${variant.color}/${variant.size})`,
+          );
+        }
+      }
     }
   }
-
   private normalizeOptionalString(value?: string): string | undefined {
     const trimmed = value?.trim();
     return trimmed || undefined;
@@ -330,3 +343,4 @@ export class ProductsService {
     if (!brand) throw new NotFoundException(`Brand #${brandId} not found`);
   }
 }
+

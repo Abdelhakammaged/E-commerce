@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsInt,
   Min,
+  Max,
   IsUUID,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -23,6 +24,20 @@ export class CreateProductVariantDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   price!: number;
+
+  @ApiPropertyOptional({
+    example: 15,
+    minimum: 0,
+    maximum: 100,
+    default: 0,
+    description: 'Discount percentage applied to the variant price (0-100).',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(100)
+  discountPercent?: number;
 
   @ApiPropertyOptional({ example: 50, default: 0 })
   @IsOptional()
@@ -51,6 +66,8 @@ export class ProductVariantResponseDto {
   @ApiProperty({ example: 'red' }) color!: string;
   @ApiProperty({ example: 'M' }) size!: string;
   @ApiProperty({ example: 29.99 }) price!: number;
+  @ApiProperty({ example: 15, default: 0 }) discountPercent!: number;
+
   @ApiProperty({ example: 50 }) stock!: number;
   @ApiPropertyOptional({ example: 'TSH-001-RED-M' }) sku?: string;
   @ApiPropertyOptional({ example: 'https://cdn.example.com/red-m.jpg' })
