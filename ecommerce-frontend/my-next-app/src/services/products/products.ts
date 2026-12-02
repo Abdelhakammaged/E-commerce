@@ -10,6 +10,7 @@ export async function getProducts(
       isFeatured: query.isFeatured ?? true,
       page: query.page ?? 1,
       limit: query.limit ?? 10,
+      search: query.search ?? "",
     },
   });
 

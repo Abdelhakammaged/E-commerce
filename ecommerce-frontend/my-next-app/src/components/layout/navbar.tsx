@@ -9,7 +9,15 @@ import { useCart } from "@/components/cart/cart-provider";
 function MailIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
-      <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <rect
+        x="3"
+        y="5"
+        width="18"
+        height="14"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
       <path d="M4 7l8 6 8-6" stroke="currentColor" strokeWidth="1.6" />
     </svg>
   );
@@ -75,7 +83,12 @@ function SearchIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
       <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
-      <path d="M16 16l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M16 16l5 5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -83,7 +96,12 @@ function SearchIcon() {
 function ChevronIcon() {
   return (
     <svg viewBox="0 0 20 20" className="h-3 w-3" fill="none" aria-hidden>
-      <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d="M5 7.5 10 12.5 15 7.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -97,7 +115,7 @@ export default function Navbar() {
 
   function isActive(href: string, label: string) {
     if (label === "Home") return pathname === "/";
-    if (label === "Products" || label === "Shop") {
+    if (label === "Products") {
       return pathname.startsWith("/products");
     }
     return false;
@@ -106,7 +124,9 @@ export default function Navbar() {
   function onSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = query.trim();
-    router.push(value ? `/products?search=${encodeURIComponent(value)}` : "/products");
+    router.push(
+      value ? `/products?search=${encodeURIComponent(value)}` : "/products",
+    );
     setOpen(false);
   }
 
@@ -148,7 +168,11 @@ export default function Navbar() {
               Wishlist
               <HeartIcon />
             </Link>
-            <Link href="/cart" className="relative inline-flex items-center" aria-label="Cart">
+            <Link
+              href="/cart"
+              className="relative inline-flex items-center"
+              aria-label="Cart"
+            >
               <CartIcon />
               {itemCount > 0 ? (
                 <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FB2E86] px-1 text-[10px] leading-none">
@@ -162,11 +186,17 @@ export default function Navbar() {
 
       <div className="border-b border-[#F0F0F0] bg-white">
         <div className="mx-auto flex max-w-[1170px] items-center gap-6 px-4 py-4 lg:gap-10">
-          <Link href="/" className="shrink-0 text-[34px] font-bold leading-none text-[#0D0E43]">
+          <Link
+            href="/"
+            className="shrink-0 text-[34px] font-bold leading-none text-[#0D0E43]"
+          >
             Hekto
           </Link>
 
-          <nav className="hidden flex-1 items-center gap-7 text-[16px] lg:flex" aria-label="Main">
+          <nav
+            className="hidden flex-1 items-center gap-7 text-[16px] lg:flex"
+            aria-label="Main"
+          >
             {NAV_LINKS.map((link) => {
               const active = isActive(link.href, link.label);
               return (
@@ -174,7 +204,9 @@ export default function Navbar() {
                   key={link.label}
                   href={link.href}
                   className={`inline-flex items-center gap-1 transition-colors ${
-                    active ? "text-[#FB2E86]" : "text-[#0D0E43] hover:text-[#FB2E86]"
+                    active
+                      ? "text-[#FB2E86]"
+                      : "text-[#0D0E43] hover:text-[#FB2E86]"
                   }`}
                 >
                   {link.label}
@@ -235,7 +267,10 @@ export default function Navbar() {
                 );
               })}
             </nav>
-            <form onSubmit={onSearch} className="flex h-10 overflow-hidden border border-[#E7E6EF] sm:hidden">
+            <form
+              onSubmit={onSearch}
+              className="flex h-10 overflow-hidden border border-[#E7E6EF] sm:hidden"
+            >
               <input
                 type="search"
                 value={query}

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AxiosError } from "axios";
 import { Heart, ShoppingCart, ZoomIn } from "lucide-react";
-import { getProducts } from "@/services/products";
+import { getProducts } from "@/services/products/products";
 import type { Product } from "@/types/product";
 import { PageContainer } from "@/components/layout/page-container";
 import { HeroSlider } from "@/components/home/hero-slider";
@@ -12,43 +12,15 @@ import { HeroSlider } from "@/components/home/hero-slider";
 const PAGE_SIZE = 4;
 const FETCH_LIMIT = 100;
 
-export default function HomeView() {
-  const [featured, setFeatured] = useState<Product[]>([]);
+export default function HomeView({featured}: {featured: Product[]}) {
+  console.log(featured);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(0);
 
   const totalPages = Math.ceil(featured.length / PAGE_SIZE);
   const visible = featured.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const response = await getProducts({
-          isActive: true,
-          isFeatured: false,
-          page: 1,
-          limit: FETCH_LIMIT,
-        });
-        if (!cancelled) setFeatured(response.data);
-      } catch (err) {
-        if (!cancelled) {
-          const message =
-            err instanceof AxiosError
-              ? ((err.response?.data as { message?: string | string[] })
-                  ?.message ?? "Could not load featured products.")
-              : "Could not load featured products.";
-          setError(Array.isArray(message) ? message.join(", ") : message);
-        }
-      }
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  
 
   return (
     <div>

@@ -9,6 +9,7 @@ export type ProductVariant = {
   createdAt: string;
   updatedAt: string;
   image: string | null;
+  discountPercent: string;
 };
 
 export type Product = {
@@ -53,4 +54,5 @@ export type ProductsQuery = {
   isFeatured?: boolean;
   page?: number;
   limit?: number;
+  search?: string;
 };
