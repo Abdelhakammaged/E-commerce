@@ -16,7 +16,7 @@ const Login = () => {
     formState: { errors, isSubmitting },
   } = useForm<LoginPayload>({
     defaultValues: {
-      email: "",
+      email: "test@test.com",
       password: "",
     },
   });
@@ -30,12 +30,10 @@ const Login = () => {
     } catch (error) {
       const message =
         error instanceof AxiosError
-          ? (error.response?.data as { message?: string })?.message ??
-            "Login failed. Check your email and password."
+          ? ((error.response?.data as { message?: string })?.message ??
+            "Login failed. Check your email and password.")
           : "Something went wrong. Please try again.";
-      setServerError(
-        Array.isArray(message) ? message.join(", ") : message,
-      );
+      setServerError(Array.isArray(message) ? message.join(", ") : message);
     }
   };
 
