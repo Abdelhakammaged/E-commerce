@@ -1,10 +1,19 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { NAV_LINKS } from "@/config/navigation";
 import { useCart } from "@/components/cart/cart-provider";
+import { getAccessToken, getRefreshToken } from "@/lib/cookies";
+import { logout } from "@/services/auth";
+
+// Tokens live in cookies, which the server render cannot see here. Reading
+// them this way keeps the first client render matching the server, then
+// swaps Login for Logout once hydrated.
+const subscribeToNothing = () => () => {};
+const hasToken = () => Boolean(getAccessToken() || getRefreshToken());
+const hasNoTokenOnServer = () => false;
 
 function MailIcon() {
   return (
@@ -112,6 +121,15 @@ export default function Navbar() {
   const { itemCount } = useCart();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  // Bumped after logout so the cookie is read again even if the route
+  // does not change.
+  const [, setAuthVersion] = useState(0);
+  const loggedIn = useSyncExternalStore(
+    subscribeToNothing,
+    hasToken,
+    hasNoTokenOnServer,
+  );
 
   function isActive(href: string, label: string) {
     if (label === "Home") return pathname === "/";
@@ -119,6 +137,15 @@ export default function Navbar() {
       return pathname.startsWith("/products");
     }
     return false;
+  }
+
+  async function onLogout() {
+    setLoggingOut(true);
+    await logout();
+    setAuthVersion((version) => version + 1);
+    setLoggingOut(false);
+    router.push("/login");
+    router.refresh();
   }
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
@@ -160,10 +187,22 @@ export default function Navbar() {
               USD
               <ChevronIcon />
             </button>
-            <Link href="/login" className="inline-flex items-center gap-1.5">
-              Login
-              <UserIcon />
-            </Link>
+            {loggedIn ? (
+              <button
+                type="button"
+                onClick={onLogout}
+                disabled={loggingOut}
+                className="inline-flex items-center gap-1.5 disabled:opacity-60"
+              >
+                {loggingOut ? "Logging out…" : "Logout"}
+                <UserIcon />
+              </button>
+            ) : (
+              <Link href="/login" className="inline-flex items-center gap-1.5">
+                Login
+                <UserIcon />
+              </Link>
+            )}
             <Link href="/products" className="inline-flex items-center gap-1.5">
               Wishlist
               <HeartIcon />

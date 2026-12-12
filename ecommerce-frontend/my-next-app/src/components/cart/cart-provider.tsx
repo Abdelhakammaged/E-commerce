@@ -4,9 +4,8 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { CartItem } from "@/types/cart";
@@ -37,19 +36,39 @@ function readStoredCart(): CartItem[] {
   }
 }
 
+// The cart lives in localStorage, so it is read as an external store:
+// the server (and first client render) see an empty cart, then the
+// stored items appear after hydration without a mismatch.
+let cachedItems: CartItem[] | null = null;
+const emptyCart: CartItem[] = [];
+const listeners = new Set<() => void>();
+
+function subscribeToCart(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function getCartSnapshot(): CartItem[] {
+  cachedItems ??= readStoredCart();
+  return cachedItems;
+}
+
+function getServerCartSnapshot(): CartItem[] {
+  return emptyCart;
+}
+
+function setItems(update: (current: CartItem[]) => CartItem[]) {
+  cachedItems = update(getCartSnapshot());
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedItems));
+  listeners.forEach((listener) => listener());
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setItems(readStoredCart());
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items, ready]);
+  const items = useSyncExternalStore(
+    subscribeToCart,
+    getCartSnapshot,
+    getServerCartSnapshot,
+  );
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
@@ -91,7 +110,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((current) => current.filter((row) => row.variantId !== variantId));
   }, []);
 
-  const clear = useCallback(() => setItems([]), []);
+  const clear = useCallback(() => setItems(() => []), []);
 
   const value = useMemo<CartContextValue>(() => {
     const itemCount = items.reduce((sum, row) => sum + row.quantity, 0);

@@ -1,12 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { AxiosError } from "axios";
-import { login, type LoginPayload } from "@/services/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AuthField } from "@/components/auth/auth-field";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { loginSchema, type LoginValues } from "@/schemas/auth";
+import { login } from "@/services/auth";
 
-const Login = () => {
+export default function Login() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -14,100 +18,85 @@ const Login = () => {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<LoginPayload>({
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = async (data: LoginPayload) => {
+  async function onSubmit(data: LoginValues) {
     setServerError(null);
 
     try {
       await login(data);
       router.push("/");
+      router.refresh();
     } catch (error) {
-      const message =
-        error instanceof AxiosError
-          ? (error.response?.data as { message?: string })?.message ??
-            "Login failed. Check your email and password."
-          : "Something went wrong. Please try again.";
       setServerError(
-        Array.isArray(message) ? message.join(", ") : message,
+        getApiErrorMessage(
+          error,
+          "Login failed. Check your email and password.",
+        ),
       );
     }
-  };
+  }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4">
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex w-full max-w-sm flex-col gap-4"
-        noValidate
-      >
-        <h1 className="text-2xl font-semibold tracking-tight">Login</h1>
+    <div className="mx-auto w-full max-w-[544px] bg-white px-6 py-[50px] shadow-[0_0_25px_10px_#F8F8FB] sm:px-[56px]">
+      <h2 className="text-center font-sans text-[32px] font-bold leading-tight text-black">
+        Login
+      </h2>
+      <p className="mt-1 text-center font-body text-[17px] text-[#9096B2]">
+        Please login using account detail below.
+      </p>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="email" className="text-sm font-medium">
-            Email
-          </label>
-          <input
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-[37px]" noValidate>
+        <div className="flex flex-col gap-[23px]">
+          <AuthField
             id="email"
+            label="Email"
             type="email"
             autoComplete="email"
-            className="rounded border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-500"
-            {...register("email", {
-              required: "Email is required",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Enter a valid email",
-              },
-            })}
+            placeholder="Email Address"
+            error={errors.email?.message}
+            {...register("email")}
           />
-          {errors.email && (
-            <p className="text-sm text-red-600">{errors.email.message}</p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="password" className="text-sm font-medium">
-            Password
-          </label>
-          <input
+          <AuthField
             id="password"
+            label="Password"
             type="password"
             autoComplete="current-password"
-            className="rounded border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-500"
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 6,
-                message: "Password must be at least 6 characters",
-              },
-            })}
+            placeholder="Password"
+            error={errors.password?.message}
+            {...register("password")}
           />
-          {errors.password && (
-            <p className="text-sm text-red-600">{errors.password.message}</p>
-          )}
         </div>
 
-        {serverError && (
-          <p className="text-sm text-red-600" role="alert">
+        {/* Plain text on purpose: the backend has no password-reset endpoint yet. */}
+        <p className="mt-[13px] font-body text-[17px] text-[#9096B2]">
+          Forgot your password?
+        </p>
+
+        <div className="mt-[28px] flex flex-col gap-5">
+        {serverError ? (
+          <p
+            className="border border-red-200 bg-red-50 px-3.5 py-2.5 font-body text-sm text-red-700"
+            role="alert"
+          >
             {serverError}
           </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900"
-        >
-          {isSubmitting ? "Signing in…" : "Sign in"}
-        </button>
+        ) : null}
+          <button type="submit" disabled={isSubmitting} className="h-[47px] w-full rounded-[3px] bg-[#FB2E86] font-body text-[17px] font-bold text-white transition-colors hover:bg-[#e02172] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7E33E0] disabled:cursor-not-allowed disabled:opacity-60">
+            {isSubmitting ? "Signing in…" : "Sign In"}
+          </button>
+        </div>
       </form>
+
+      <p className="mt-[28px] text-center font-body text-[17px] text-[#9096B2]">
+        Don&apos;t have an Account?{" "}
+        <Link href="/register" className="hover:text-[#FB2E86]">
+          Create account
+        </Link>
+      </p>
     </div>
   );
-};
-
-export default Login;
+}
